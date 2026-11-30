@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Platform Migration Program Plan and RAID Log · Rick Dunn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #005BF8;
+      --blue-d: #0049C6;
+      --yellow: #FFD800;
+      --ink: #212121;
+      --muted: #5C5C5C;
+      --line: #D9D9D9;
+      --smoke: #F4F4F4;
+      --tint: #EEF4FF;
+      --navy: #0B1530;
+      --green: #2E7D32;
+      --green-bg: #E6F2E7;
+      --amber: #5C4A00;
+      --amber-bg: #FFF4CC;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --purple: #5B21B6;
+      --purple-bg: #EDE9FE;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Roboto, system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--smoke);
+      line-height: 1.5;
+    }
+
+    a { color: var(--blue); }
+    a:hover { color: var(--blue-d); }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 40px 0 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-link {
+      color: #DDE3EE;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .back-link:hover {
+      color: var(--yellow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      border: 1px solid rgba(255, 216, 0, .45);
+      background: rgba(255, 216, 0, .12);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      line-height: 1.12;
+      margin: 14px 0 12px;
+      max-width: 860px;
+    }
+
+    header p {
+      font-size: 18px;
+      color: #DDE3EE;
+      max-width: 780px;
+      margin: 0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: -28px 0 24px;
+      position: relative;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .05);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .kpi-sub {
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .callout {
+      background: var(--tint);
+      border: 1px solid #C7DBFF;
+      border-left: 5px solid var(--blue);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .callout b {
+      color: var(--blue);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .chip {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font: 600 15px Roboto, sans-serif;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .04);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-head h2 {
+      font-size: 22px;
+      margin: 0 0 4px;
+      line-height: 1.25;
+    }
+
+    .card-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fbtn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--smoke);
+      font: 600 13px Roboto, sans-serif;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .fbtn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--smoke);
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: .04em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FAFAFA; }
+
+    .st {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .st.ready { background: var(--green-bg); color: var(--green); }
+    .st.draft { background: var(--tint); color: var(--blue); }
+    .st.prop { background: var(--amber-bg); color: var(--amber); }
+    .st.high { background: var(--red-bg); color: var(--red); }
+    .st.type { background: var(--purple-bg); color: var(--purple); }
+    .st.paused { background: var(--smoke); color: var(--muted); }
+
+    .bar-wrap {
+      width: 120px;
+      background: var(--smoke);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      margin-top: 6px;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+    }
+
+    .bar.done { background: var(--green); }
+    .bar.paused { background: #D97706; }
+
+    .lessons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .lesson-item {
+      background: var(--smoke);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 14px;
+    }
+
+    .lesson-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 24px 0;
+      font-size: 14px;
+      color: var(--muted);
+      background: #fff;
+      margin-top: 40px;
+    }
+
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="back-link" href="/">&larr; Back to Portfolio</a>
+      <span class="eyebrow">Program Governance · Stage-Gate Rollout</span>
+    </div>
+    <h1>Platform migration project plan &amp; RAID log</h1>
+    <p>Delivery schedule and RAID register built to move customers from legacy telematics and billing systems onto a unified platform, with hard stage-gate exit criteria across Discovery, Journey Mapping, Billing Readiness, Pilot Cutover, and Full-Base Scale.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Pilot vs. Total Base</div>
+      <div class="kpi-value">500 / 14,000+</div>
+      <div class="kpi-sub">Paused at Wave 1 stage gate</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Delivery Structure</div>
+      <div class="kpi-value">5 Stage Gates</div>
+      <div class="kpi-sub">Hard go/no-go exit criteria</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Base Protected</div>
+      <div class="kpi-value">96%+ Accounts</div>
+      <div class="kpi-sub">Kept on stable legacy systems</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Governance Cadence</div>
+      <div class="kpi-value">Weekly SteerCo</div>
+      <div class="kpi-sub">Live RAID review with owners</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Program outcome:</b> Paused at Wave 1 (500 accounts), redirected into Platform ONE and Platform FLEX. During the Wave 1 pilot, backend capacity limits showed the target architecture could not support full-base fleet workflows without risking customer disruption. Using the Phase 4 stage gate, we held Waves 2 through 4 before touching the remaining 13,500+ accounts and folded the migration work into the Platform ONE and Platform FLEX tracks.
+  </div>
+
+  <div class="tabs" role="group" aria-label="View project artifact">
+    <button class="chip" type="button" aria-pressed="true" onclick="showTab('plan', this)">Master Project Plan (WBS)</button>
+    <button class="chip" type="button" aria-pressed="false" onclick="showTab('raid', this)">Program RAID Log</button>
+  </div>
+
+  <!-- PROJECT PLAN -->
+  <section id="tab-plan" class="card">
+    <div class="card-head">
+      <div>
+        <h2>Work Breakdown Structure and Milestone Gates</h2>
+        <p>Cross-functional schedule connecting ERP/CRM data cleanup, legacy hardware cross-platform compatibility, enablement, and wave cutovers.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Phase / Workstream</th>
+            <th>Key Deliverables and Exit Criteria</th>
+            <th>Lead Owner</th>
+            <th>Window</th>
+            <th>Progress</th>
+            <th>Gate Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1.0</strong></td>
+            <td><strong>Discovery and Account Hygiene</strong></td>
+            <td>Reconcile ERP and CRM active fleet counts, purge canceled accounts, and segment cohorts by legacy hardware generation and contract renewal dates.</td>
+            <td>BizOps and Finance</td>
+            <td>Wks 1–3</td>
+            <td>
+              100%
+              <div class="bar-wrap"><div class="bar done" style="width:100%"></div></div>
+            </td>
+            <td><span class="st ready">Gate Passed</span></td>
+          </tr>
+          <tr>
+            <td><strong>2.0</strong></td>
+            <td><strong>Journey Mapping and Playbooks</strong></td>
+            <td>Publish customer migration journey map, deploy Pendo in-app guides, update Zendesk KB articles, and equip CX and Sales with standard customer messaging.</td>
+            <td>CX and Comms</td>
+            <td>Wks 3–6</td>
+            <td>
+              100%
+              <div class="bar-wrap"><div class="bar done" style="width:100%"></div></div>
+            </td>
+            <td><span class="st ready">Gate Passed</span></td>
+          </tr>
+          <tr>
+            <td><strong>3.0</strong></td>
+            <td><strong>Data Sync and Billing Readiness</strong></td>
+            <td>Validate API telemetry ingestion, test payment method migration in the billing portal, and run parallel invoice checks with zero MRR leakage.</td>
+            <td>Eng and Billing Ops</td>
+            <td>Wks 5–10</td>
+            <td>
+              100%
+              <div class="bar-wrap"><div class="bar done" style="width:100%"></div></div>
+            </td>
+            <td><span class="st ready">Gate Passed</span></td>
+          </tr>
+          <tr>
+            <td><strong>4.0</strong></td>
+            <td><strong>Wave 1 Pilot and Hardware Parity</strong></td>
+            <td>Cut over initial 500-account cohort, verify legacy hardware telemetry across platforms, and test core customer reporting and dispatch workflows at load.</td>
+            <td>Customer Ops and Eng</td>
+            <td>Wks 9–14</td>
+            <td>
+              65% (Halted)
+              <div class="bar-wrap"><div class="bar paused" style="width:65%"></div></div>
+            </td>
+            <td><span class="st high">No-Go / Paused</span></td>
+          </tr>
+          <tr>
+            <td><strong>5.0</strong></td>
+            <td><strong>Full-Base Rollout (Waves 2–4)</strong></td>
+            <td>Scheduled migration for remaining 13,500+ accounts. Held at Stage Gate 4 and redirected into Platform ONE and Platform FLEX delivery tracks.</td>
+            <td>VP Customer Ops</td>
+            <td>Wks 15–24</td>
+            <td>
+              0%
+              <div class="bar-wrap"><div class="bar" style="width:0%"></div></div>
+            </td>
+            <td><span class="st paused">Redirected</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RAID LOG -->
+  <section id="tab-raid" class="card hidden">
+    <div class="card-head">
+      <div>
+        <h2>Program RAID Log (Risks, Assumptions, Issues, Dependencies)</h2>
+        <p>Weekly governance log tracking blockers, pilot findings, and the stage-gate rules that controlled Wave 2 release.</p>
+      </div>
+      <div class="filter-bar">
+        <button class="fbtn active" type="button" onclick="filterRaid('ALL', this)">All (8)</button>
+        <button class="fbtn" type="button" onclick="filterRaid('Risk', this)">Risks</button>
+        <button class="fbtn" type="button" onclick="filterRaid('Assumption', this)">Assumptions</button>
+        <button class="fbtn" type="button" onclick="filterRaid('Issue', this)">Issues</button>
+        <button class="fbtn" type="button" onclick="filterRaid('Dependency', this)">Dependencies</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="raid-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Description and Operational Impact</th>
+            <th>Severity</th>
+            <th>Mitigation / Action Taken</th>
+            <th>Owner</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-type="Issue">
+            <td><strong>I-01</strong></td>
+            <td><span class="st type">Issue</span></td>
+            <td><strong>Backend Architecture Capacity Limits:</strong> Wave 1 pilot (500 accounts) showed the backend could not support core customer reporting and fleet workflows at full scale.</td>
+            <td><span class="st high">Critical</span></td>
+            <td>Triggered Stage-Gate 4 No-Go decision. Held Waves 2–4 (13,500+ accounts) and redirected engineering and migration scope into Platform ONE and Platform FLEX.</td>
+            <td>VP Customer Ops</td>
+            <td><span class="st paused">Redirected</span></td>
+          </tr>
+          <tr data-type="Risk">
+            <td><strong>R-01</strong></td>
+            <td><span class="st type">Risk</span></td>
+            <td><strong>Premature Customer Messaging:</strong> Outbound migration outreach ahead of locked backend dates risked committing to timelines and features we could not deliver.</td>
+            <td><span class="st high">High</span></td>
+            <td>Paused broad outbound campaigns, aligned CX and Sales on standardized customer messaging, and capped cutovers to the 500-account pilot cohort.</td>
+            <td>CX and Comms Lead</td>
+            <td><span class="st ready">Contained</span></td>
+          </tr>
+          <tr data-type="Risk">
+            <td><strong>R-02</strong></td>
+            <td><span class="st type">Risk</span></td>
+            <td><strong>Legacy Hardware Cross-Platform Parity:</strong> Older telematics devices risked packet drops or config mismatches when routed across legacy and unified platforms.</td>
+            <td><span class="st high">High</span></td>
+            <td>Built a device compatibility matrix and kept dual-ingestion routing live so legacy hardware continued running on the existing platform without interruption when Waves 2–4 were paused.</td>
+            <td>Solutions Eng and Ops</td>
+            <td><span class="st ready">Mitigated</span></td>
+          </tr>
+          <tr data-type="Issue">
+            <td><strong>I-02</strong></td>
+            <td><span class="st type">Issue</span></td>
+            <td><strong>ERP Canceled-Account Drift:</strong> Roughly 6% of migrated CRM records reflected canceled accounts from legacy ERP sync, skewing cohort counts and billing forecasts.</td>
+            <td><span class="st high">High</span></td>
+            <td>Ran a reconciliation script cross-checking ERP billing status against CRM and cleaned 840+ stale records during Phase 1 Discovery.</td>
+            <td>BizOps Lead</td>
+            <td><span class="st ready">Resolved</span></td>
+          </tr>
+          <tr data-type="Assumption">
+            <td><strong>A-01</strong></td>
+            <td><span class="st type">Assumption</span></td>
+            <td><strong>Production Load Readiness:</strong> Initial engineering estimates assumed the new backend could handle multi-thousand-vehicle enterprise workflows without re-architecture.</td>
+            <td><span class="st high">High</span></td>
+            <td>Disproved during Wave 1 load testing. Capping exposure at 500 accounts protected the broader base and informed the pivot into Platform ONE and Platform FLEX.</td>
+            <td>Eng and Product</td>
+            <td><span class="st high">Invalidated</span></td>
+          </tr>
+          <tr data-type="Assumption">
+            <td><strong>A-02</strong></td>
+            <td><span class="st type">Assumption</span></td>
+            <td><strong>Colombia Hub Support Capacity:</strong> Our Colombia Support and Implementation teams could absorb pilot triage and customer outreach without adding US headcount.</td>
+            <td><span class="st prop">Medium</span></td>
+            <td>Confirmed during Wave 1. Nearshore specialists handled pilot ticket volume and stabilization calls within our 90% SLA target.</td>
+            <td>Support Director</td>
+            <td><span class="st draft">Validated</span></td>
+          </tr>
+          <tr data-type="Dependency">
+            <td><strong>D-01</strong></td>
+            <td><span class="st type">Dependency</span></td>
+            <td><strong>Signed-Off Backend Completion Dates:</strong> Scheduling Waves 2–4 depended on verified backend design sign-off and locked engineering completion dates.</td>
+            <td><span class="st high">High</span></td>
+            <td>Enforced a hard gate: no Wave 2 customer dates scheduled without verified backend completion sign-off, which drove the pause and redirect into Platform ONE and Platform FLEX.</td>
+            <td>PMO / VP Cust. Ops</td>
+            <td><span class="st paused">Gate Enforced</span></td>
+          </tr>
+          <tr data-type="Dependency">
+            <td><strong>D-02</strong></td>
+            <td><span class="st type">Dependency</span></td>
+            <td><strong>Carrier Firmware and CARB Compliance:</strong> Heavy-duty fleet migrations required verified state emissions reporting parity before retiring legacy platform feeds.</td>
+            <td><span class="st prop">Medium</span></td>
+            <td>Kept active compliance reporting running on the legacy platform throughout the pilot, preventing any reporting gap when Wave 2 was held.</td>
+            <td>Product and Eng</td>
+            <td><span class="st ready">Protected</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>What I'd Do Again</h2>
+        <p>Three stage-gate lessons that kept a backend architecture miss from turning into a base-wide retention problem.</p>
+      </div>
+    </div>
+    <div class="lessons">
+      <div class="lesson-item">
+        <strong>Cap pilot exposure before scaling outbound comms</strong>
+        Holding Wave 1 to 500 accounts and requiring signed-off backend completion dates before scheduling Waves 2–4 kept 96%+ of our customer base off an unready stack.
+      </div>
+      <div class="lesson-item">
+        <strong>Clean ERP and CRM data before touching customers</strong>
+        Reconciling canceled accounts in Phase 1 prevented us from chasing churned logos and gave Finance and Support accurate cohort numbers from day one.
+      </div>
+      <div class="lesson-item">
+        <strong>Keep legacy routing intact during cutover</strong>
+        Maintaining dual-ingestion compatibility meant pausing the migration caused zero hardware downtime for pilot or legacy fleets while the work moved into Platform ONE and Platform FLEX.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Rick Dunn · VP of Customer Operations, Zonar</span>
+    <span>Program governance case study. Confirm details with Customer Operations before external use.</span>
+  </div>
+</footer>
+
+<script>
+function showTab(tabName, btn) {
+  document.getElementById('tab-plan').classList.toggle('hidden', tabName !== 'plan');
+  document.getElementById('tab-raid').classList.toggle('hidden', tabName !== 'raid');
+  document.querySelectorAll('.tabs .chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  btn.setAttribute('aria-pressed', 'true');
+}
+
+function filterRaid(type, btn) {
+  document.querySelectorAll('.filter-bar .fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#raid-table tbody tr').forEach(row => {
+    row.classList.toggle('hidden', type !== 'ALL' && row.dataset.type !== type);
+  });
+}
+</script>
+</body>
+</html>
